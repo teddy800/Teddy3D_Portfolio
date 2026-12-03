@@ -28,13 +28,105 @@ body {
   line-height: 1.5;
 }
 
+/* ============================================================
+   ZERO-LAG SCROLL OPTIMIZATIONS
+   ============================================================ */
+
+/* Critical: Enable GPU acceleration for scroll-bound elements */
+html {
+  /* Smooth momentum scrolling on iOS */
+  -webkit-overflow-scrolling: touch;
+  /* Optimize scrolling performance */
+  overscroll-behavior-y: none;
+  /* Prevent rubber-band effect that causes layout shift */
+  overscroll-behavior-x: none;
+}
+
+body {
+  /* Prevent overscroll bounce on mobile */
+  overscroll-behavior: none;
+  /* Enable subpixel rendering */
+  -webkit-font-smoothing: subpixel-antialiased;
+}
+
+/* Promote scroll-bound elements to GPU layers */
+.hero-layout,
+.hero-3d-layout,
+section,
+.tech-card,
+.tech-icon-wrapper,
+.navbar {
+  /* GPU acceleration without forcing layer promotion */
+  will-change: transform;
+  /* Isolate repaint boundaries */
+  contain: layout style paint;
+  /* Enable hardware acceleration */
+  transform: translateZ(0);
+  /* Prevent subpixel rendering issues */
+  backface-visibility: hidden;
+  /* Optimize perspective */
+  perspective: 1000px;
+}
+
+/* Remove will-change after animation completes to free GPU memory */
+.hero-layout.loaded,
+.tech-card.loaded {
+  will-change: auto;
+}
+
 section {
   width: 100%;
+}
+
+/* ============================================================
+   SCROLL PERFORMANCE: PAINT CONTAINMENT
+   ============================================================ */
+
+/* Isolate paint/layout to prevent cascade repaints */
+section,
+.hero-layout,
+.app-showcase,
+.tech-grid,
+.exp-card-wrapper {
+  /* Critical: Contain layout and paint within boundaries */
+  contain: layout style paint;
+  /* Prevent paint spillover */
+  overflow: hidden;
+  /* Promote to own layer for independent painting */
+  will-change: transform;
+}
+
+/* Canvas elements - maximum GPU optimization */
+canvas {
+  /* Force GPU acceleration */
+  transform: translate3d(0, 0, 0);
+  /* Isolate from document flow */
+  position: relative;
+  z-index: 1;
+  /* Prevent filter lag */
+  will-change: transform;
+  /* Enable hardware acceleration */
+  backface-visibility: hidden;
+  /* Optimize WebGL rendering */
+  image-rendering: optimizeSpeed;
+}
+
+/* Optimize image rendering during scroll */
+img {
+  /* Faster image scaling algorithm */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  /* Prevent paint on transform */
+  will-change: transform;
+  /* GPU layer */
+  transform: translateZ(0);
 }
 
 /* Lazy-loaded images — prevent layout shift */
 img[loading="lazy"] {
   image-rendering: auto;
+  /* Reserve space to prevent CLS */
+  content-visibility: auto;
 }
 
 /* Tailwind v3 — define as plain CSS vars, NOT @theme (that's v4 only) */
@@ -547,23 +639,74 @@ img[loading="lazy"] {
 .wrapper,
 .marquee-box {
   will-change: transform;
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   perspective: 1000px;
+  /* Use composite layer */
+  isolation: isolate;
 }
 
 .hero-3d-layout canvas,
 .tech-icon-wrapper canvas {
   will-change: transform;
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+  /* Force layer creation */
+  isolation: isolate;
+  /* Optimize WebGL context */
+  image-rendering: optimizeSpeed;
 }
 
-/* scroll-behavior: smooth intentionally removed — Lenis handles smooth scroll */
+/* ============================================================
+   ZERO-LAG SCROLL: ADVANCED OPTIMIZATIONS
+   ============================================================ */
+
+/* Throttle expensive CSS operations during scroll */
+@media (prefers-reduced-motion: no-preference) {
+  .tech-card,
+  .card,
+  .showcase-card {
+    /* Smooth transform with GPU */
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+    /* Prevent subpixel blur */
+    transform: translateZ(0);
+  }
+  
+  .tech-card:hover,
+  .card:hover,
+  .showcase-card:hover {
+    /* Minimal transform for maximum performance */
+    transform: translateY(-4px) translateZ(0);
+  }
+}
+
+/* Disable animations for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Optimize scroll-triggered animations */
+.section-reveal {
+  /* Use opacity + transform for 60fps */
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  will-change: opacity, transform;
+}
 
 /* Sections — contain paint to avoid full-page repaints */
 section {
-  contain: layout style;
+  contain: layout style paint;
+  /* Content visibility for sections outside viewport */
+  content-visibility: auto;
+  /* Estimated height for better scroll performance */
+  contain-intrinsic-size: auto 500px;
 }
 
 /* ============================================================
