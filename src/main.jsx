@@ -12,9 +12,16 @@ import './index.css'
 import { initializePerformanceOptimizations } from './utils/advancedPerformance.js';
 initializePerformanceOptimizations();
 
-// 2. Initialize zero-lag scroll optimizations
-import { initializeScrollOptimizations } from './utils/scrollOptimizations.js';
-initializeScrollOptimizations();
+// 2. Initialize automatic cleanup systems
+import { initializePerformanceCleanup } from './utils/performanceCleanup.js';
+initializePerformanceCleanup();
+
+// 3. Initialize zero-lag scroll optimizations (lazy loaded to avoid duplicate import)
+setTimeout(() => {
+  import('./utils/scrollOptimizations.js').then(module => {
+    module.initializeScrollOptimizations();
+  });
+}, 0);
 
 // ============================================================================
 // REACT APP RENDERING

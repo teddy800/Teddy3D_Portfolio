@@ -693,11 +693,32 @@ img[loading="lazy"] {
   }
 }
 
-/* Optimize scroll-triggered animations */
+/* Adaptive motion reduction for low performance */
+body.reduce-motion .tech-card,
+body.reduce-motion .card,
+body.reduce-motion .showcase-card,
+body.reduce-motion .tech-card-animated-bg,
+body.reduce-motion .glow {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.reduce-motion canvas {
+  filter: none !important;
+}
+
+/* Optimize scroll-triggered animations - Use transform for 60fps */
 .section-reveal {
+  opacity: 0;
+  transform: translateY(24px) translateZ(0);
   /* Use opacity + transform for 60fps */
   transition: opacity 0.6s ease, transform 0.6s ease;
   will-change: opacity, transform;
+}
+
+/* After animation completes, remove will-change */
+.section-reveal.animated {
+  will-change: auto;
 }
 
 /* Sections — contain paint to avoid full-page repaints */

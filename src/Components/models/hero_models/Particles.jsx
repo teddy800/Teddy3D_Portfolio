@@ -16,7 +16,7 @@ const Particles = memo(({ count = 100 }) => {
     return { positions: pos, speeds: spd };
   }, [count]);
 
-  useFrame((state) => {
+  useFrame(() => {
     if (!mesh.current) return;
     const pos = mesh.current.geometry.attributes.position.array;
     for (let i = 0; i < count; i++) {
@@ -24,7 +24,6 @@ const Particles = memo(({ count = 100 }) => {
       if (pos[i * 3 + 1] < -2) pos[i * 3 + 1] = Math.random() * 10 + 5;
     }
     mesh.current.geometry.attributes.position.needsUpdate = true;
-    state.invalidate();
   });
 
   return (
