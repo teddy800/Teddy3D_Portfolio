@@ -15,7 +15,7 @@ const HeroScene = memo(({ qualitySettings, isMobile, isTablet }) => {
 
   return (
     <>
-      <ambientLight intensity={0.2} color="#1a1a40" />
+      <ambientLight intensity={0.8} color="#ffffff" />
       <OrbitControls
         enablePan={false}
         enableZoom={!isTablet}
